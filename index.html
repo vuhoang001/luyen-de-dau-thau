@@ -34,28 +34,44 @@
   .q .num{background:var(--blue);color:#fff;border-radius:8px;min-width:42px;text-align:center;padding:3px 8px;font-weight:700;font-size:13px}
   .q .topic{font-size:12px;color:var(--muted)}
   .q .qtext{font-weight:600;margin:6px 0 12px}
-  .opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;
-       padding:10px 12px;margin:8px 0;cursor:pointer;transition:.12s;background:#fff}
-  .opt:hover{border-color:#b9c7dd;background:#f8fbff}
+  /* --- option as a self-contained rounded block --- */
+  .optwrap{margin:10px 0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;transition:.12s}
+  .optwrap:not(.revealed):hover{border-color:#b9c7dd}
+  .opt{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;cursor:pointer}
+  .optwrap:not(.revealed):hover .opt{background:#f8fbff}
   .opt .k{font-weight:700;color:var(--blue-d);min-width:20px}
-  .opt.sel{border-color:var(--blue);background:#eaf2ff}
-  .opt.correct{border-color:var(--green);background:#e8f8ee}
-  .opt.wrong{border-color:var(--red);background:#fdecec}
-  .opt.correct .k{color:var(--green)}
-  .opt.wrong .k{color:var(--red)}
-  .explain{display:none;margin-top:8px;font-size:13.5px;background:#f6f8fb;border-left:4px solid var(--blue);
-           padding:8px 12px;border-radius:0 8px 8px 0}
+  .opt .otext{flex:1}
+  .opt .mark{margin-left:8px;font-weight:800;font-size:15px;line-height:1.3;visibility:hidden}
+  .optwrap.sel{border-color:var(--blue)}
+  .optwrap.sel .opt{background:#eaf2ff}
+  /* revealed states */
+  .optwrap.revealed{cursor:default}
+  .optwrap.correct{border-color:var(--green)}
+  .optwrap.correct .opt{background:#e9f8ef}
+  .optwrap.correct .k{color:var(--green)}
+  .optwrap.correct .mark{visibility:visible;color:var(--green)}
+  .optwrap.wrongpick{border-color:var(--red)}
+  .optwrap.wrongpick .opt{background:#fdeef0}
+  .optwrap.wrongpick .k{color:var(--red)}
+  .optwrap.wrongpick .mark{visibility:visible;color:var(--red)}
+  .optwrap.otherwrong{opacity:.9}
+  .optwrap.otherwrong .mark{visibility:visible;color:#b0b7c3}
+  /* why-wrong note sits inside the same block */
+  .optnote{display:none;font-size:12.5px;line-height:1.5;color:#5a6472;padding:8px 14px 10px 45px;
+           border-top:1px dashed var(--line);background:#fafbfc}
+  .optwrap.show-note .optnote{display:block}
+  .optwrap.wrongpick .optnote{background:#fdf4f5;color:#7a4a50;border-top-color:#f3d6da}
+  .optnote .nlab{font-weight:700;color:#b23b47;margin-right:4px}
+  .optwrap.otherwrong .optnote .nlab{color:#8a93a1}
+  /* --- explanation strip --- */
+  .explain{display:none;margin-top:12px;border:1px solid #cfe9d8;border-radius:12px;overflow:hidden}
   .explain.show{display:block}
-  .explain .tag{font-weight:700}
-  .explain .conf{font-size:12px;color:var(--muted);margin-left:6px}
-  .explain .chg{font-size:11px;background:#fff3cd;color:#8a5a00;border:1px solid #ffe08a;border-radius:999px;padding:1px 8px;margin-left:6px;font-weight:600}
-  .explain .src{margin-top:6px;font-size:12.5px;color:var(--blue-d);background:#eef4ff;border-radius:6px;padding:4px 8px;display:inline-block}
-  .optwrap{margin:8px 0}
-  .optwrap .opt{margin:0}
-  .optnote{display:none;font-size:12.5px;color:var(--muted);margin:4px 0 2px 32px;padding-left:10px;border-left:2px solid var(--line)}
-  .optnote.show{display:block}
-  .optnote.wrongnote{color:#9a2a2a;border-left-color:var(--red)}
-  .optnote.rightnote{color:var(--green);border-left-color:var(--green);font-weight:600}
+  .explain .ehead{background:#e7f7ee;color:#136b36;padding:10px 14px;font-weight:700;font-size:14px;
+                  display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .explain .ebody{padding:11px 14px;font-size:13.5px;background:#fff;color:var(--ink)}
+  .explain .conf{font-size:11.5px;font-weight:600;color:#475569;background:#eef2f7;border-radius:999px;padding:2px 9px}
+  .explain .chg{font-size:11.5px;background:#fff3cd;color:#8a5a00;border:1px solid #ffe08a;border-radius:999px;padding:2px 9px;font-weight:600}
+  .explain .src{margin-top:9px;font-size:12.5px;color:var(--blue-d);background:#eef4ff;border-radius:8px;padding:7px 11px;display:block}
   .footbar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);
            padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:40}
   .footbar .s{font-size:14px}
@@ -159,9 +175,14 @@ function render(ids){
     const chosen = state[id];
     let opts='';
     ['A','B','C','D'].forEach(k=>{
-      const wn = q.why_wrong && q.why_wrong[k] ? q.why_wrong[k] : '';
-      opts += `<div class="optwrap"><div class="opt" data-id="${id}" data-k="${k}"><span class="k">${k}.</span><span>${esc(q.options[k])}</span></div>`+
-              `<div class="optnote" id="note${id}_${k}">${esc(wn)}</div></div>`;
+      const isAns = (k===q.answer);
+      const wn = (!isAns && q.why_wrong && q.why_wrong[k]) ? q.why_wrong[k] : '';
+      const note = wn ? `<div class="optnote"><span class="nlab">✗ Vì sao sai:</span>${esc(wn)}</div>` : '';
+      opts += `<div class="optwrap" id="ow${id}_${k}">`+
+                `<div class="opt" data-id="${id}" data-k="${k}">`+
+                  `<span class="k">${k}.</span><span class="otext">${esc(q.options[k])}</span>`+
+                  `<span class="mark"></span>`+
+                `</div>${note}</div>`;
     });
     card.innerHTML = `
       <div class="head">
@@ -171,11 +192,15 @@ function render(ids){
       <div class="qtext">${esc(q.question)}</div>
       ${opts}
       <div class="explain" id="exp${id}">
-        <span class="tag">Đáp án đúng: ${q.answer}</span>
-        ${q.changed?'<span class="chg">⟳ cập nhật theo luật 2026</span>':''}
-        <span class="conf">[độ tin cậy: ${confVi(q.confidence)}]</span>
-        <div style="margin-top:4px">💡 ${esc(q.reason||'')}</div>
-        ${q.source?`<div class="src">📑 Căn cứ: ${esc(q.source)}</div>`:''}
+        <div class="ehead">
+          <span>✅ Đáp án đúng: ${q.answer}</span>
+          <span class="conf">độ tin cậy: ${confVi(q.confidence)}</span>
+          ${q.changed?'<span class="chg">⟳ cập nhật theo luật 2026</span>':''}
+        </div>
+        <div class="ebody">
+          <div>💡 ${esc(q.reason||'')}</div>
+          ${q.source?`<span class="src">📑 Căn cứ: ${esc(q.source)}</span>`:''}
+        </div>
       </div>`;
     quizArea.appendChild(card);
     if(chosen){ paint(id); if($('#instant').checked) showExp(id); }
@@ -198,27 +223,25 @@ quizArea.addEventListener('click', e=>{
 
 function paint(id){
   const q=QUESTIONS.find(x=>x.id===id);
-  const card=$('#q'+id); if(!card) return;
-  card.querySelectorAll('.opt').forEach(o=>{
-    o.classList.remove('sel','correct','wrong');
-    const k=o.dataset.k;
-    const show = revealed[id];
+  const show = revealed[id];
+  ['A','B','C','D'].forEach(k=>{
+    const ow=document.getElementById(`ow${id}_${k}`); if(!ow) return;
+    ow.classList.remove('sel','revealed','correct','wrongpick','otherwrong','show-note');
+    const mark=ow.querySelector('.mark');
     if(show){
-      if(k===q.answer) o.classList.add('correct');
-      else if(state[id]===k) o.classList.add('wrong');
+      ow.classList.add('revealed');
+      if(k===q.answer){ ow.classList.add('correct'); mark.textContent='✓'; }
+      else if(state[id]===k){ ow.classList.add('wrongpick','show-note'); mark.textContent='✗'; }
+      else { ow.classList.add('otherwrong','show-note'); mark.textContent='✗'; }
     } else {
-      if(state[id]===k) o.classList.add('sel');
+      mark.textContent='';
+      if(state[id]===k) ow.classList.add('sel');
     }
   });
 }
 function showExp(id){
   revealed[id]=true;
   $('#exp'+id)?.classList.add('show');
-  const q=QUESTIONS.find(x=>x.id===id);
-  ['A','B','C','D'].forEach(k=>{
-    const n=document.getElementById(`note${id}_${k}`);
-    if(n){ n.classList.add('show'); n.classList.toggle('rightnote',k===q.answer); n.classList.toggle('wrongnote',k!==q.answer); }
-  });
   paint(id);
 }
 
