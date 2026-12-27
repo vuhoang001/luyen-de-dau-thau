@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Luyện đề Nghiệp vụ Đấu thầu – 431 câu</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap');
   :root{
-    --blue:#0a6cff; --blue-d:#0b4fb3; --red:#c81e1e; --green:#1a9d4b;
-    --bg:#eef2f7; --card:#fff; --ink:#1b2430; --muted:#64748b; --line:#e2e8f0;
+    --blue:#0d9488; --blue-d:#0f766e; --red:#dc2626; --green:#059669; --accent:#d97706;
+    --bg:#f0fdfa; --card:#fff; --ink:#134e4a; --muted:#475569; --line:#dce7e5;
+    --font-head:'Lexend',system-ui,sans-serif; --font-body:'Source Sans 3',system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  body{margin:0;font-family:var(--font-body);
        background:var(--bg);color:var(--ink);line-height:1.5}
+  h1,h2,h3,.q .qtext{font-family:var(--font-head)}
   header{background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;
          padding:18px 20px;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.15)}
   header h1{margin:0;font-size:20px}
@@ -76,6 +79,7 @@
            padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:40}
   .footbar .s{font-size:14px}
   .hidden{display:none!important}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
   .result{text-align:center;padding:24px}
   .result .big{font-size:46px;font-weight:800;color:var(--blue-d)}
   .result .lbl{color:var(--muted)}
@@ -119,27 +123,22 @@
   </div>
 </div>
 
-<div class="wrap" id="authWrap">
-  <div class="panel" id="authPanel">
-    <h2 style="margin-top:0">Đăng nhập / Đăng ký</h2>
-    <div class="row" style="margin-bottom:10px">
-      <input id="authEmail" type="email" placeholder="Email" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px;flex:1;min-width:200px">
-      <input id="authPass" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px;flex:1;min-width:200px">
-    </div>
-    <div class="row">
-      <button id="btnSignIn">Đăng nhập</button>
-      <button class="sec" id="btnSignUp">Đăng ký tài khoản mới</button>
-    </div>
-    <div id="authMsg" style="margin-top:10px;font-size:13.5px;color:var(--muted)"></div>
-  </div>
-</div>
-
-<div id="appArea" class="hidden">
 <div class="wrap">
-  <div class="panel" id="accountBar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <div id="accountInfo" style="font-size:13.5px;color:var(--muted)"></div>
-    <button class="sec" id="btnSignOut">Đăng xuất</button>
+  <div class="panel" id="accountBar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div id="loggedOutRow" class="row" style="gap:8px">
+      <label class="sr-only" for="authEmail">Email</label>
+      <input id="authEmail" type="email" placeholder="Email" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px;min-width:180px">
+      <label class="sr-only" for="authPass">Mật khẩu</label>
+      <input id="authPass" type="password" placeholder="Mật khẩu (≥6 ký tự)" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px;min-width:160px">
+      <button id="btnSignIn">Đăng nhập</button>
+      <button class="sec" id="btnSignUp">Đăng ký</button>
+    </div>
+    <div id="loggedInRow" class="row hidden" style="gap:10px">
+      <div id="accountInfo" style="font-size:13.5px;color:var(--muted)"></div>
+      <button class="sec" id="btnSignOut">Đăng xuất</button>
+    </div>
   </div>
+  <div id="authMsg" style="font-size:12.5px;color:var(--muted);margin:-8px 0 12px"></div>
   <div class="panel hidden" id="upgradeBox">
     <b>Bạn đang dùng bản miễn phí</b> — chỉ xem được 2 chuyên đề đầu (CĐ 01–02). Muốn mở toàn bộ 431 câu: chuyển khoản theo thông tin bên dưới rồi nhắn email bạn đăng ký cho admin, tài khoản sẽ được kích hoạt thủ công.
     <div style="margin-top:8px;background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:10px 12px">
@@ -188,7 +187,6 @@
     <button id="submitBtn">Nộp bài &amp; chấm điểm</button>
   </div>
 </div>
-</div>
 
 <a href="#" class="top" title="Lên đầu">↑</a>
 
@@ -200,15 +198,25 @@ const SUPABASE_URL = 'https://uajjkmqaaffinrczisek.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_gXSKIDHctySxVqI93lpU8g_IagvUoZq';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-document.querySelector('#btnSignUp').onclick = async ()=>{
+function withLoading(btn, label){
+  const was = btn.textContent;
+  btn.disabled = true; btn.textContent = label;
+  return ()=>{ btn.disabled = false; btn.textContent = was; };
+}
+
+document.querySelector('#btnSignUp').onclick = async (e)=>{
   const email=document.querySelector('#authEmail').value.trim(), pass=document.querySelector('#authPass').value;
   if(!email || pass.length<6){ document.querySelector('#authMsg').textContent='Nhập email và mật khẩu tối thiểu 6 ký tự.'; return; }
+  const done = withLoading(e.target, 'Đang đăng ký...');
   const {error} = await sb.auth.signUp({email, password:pass});
+  done();
   document.querySelector('#authMsg').textContent = error ? 'Lỗi: '+error.message : 'Đăng ký thành công. Nếu dự án bật xác nhận email, hãy kiểm tra hộp thư rồi quay lại đăng nhập.';
 };
-document.querySelector('#btnSignIn').onclick = async ()=>{
+document.querySelector('#btnSignIn').onclick = async (e)=>{
   const email=document.querySelector('#authEmail').value.trim(), pass=document.querySelector('#authPass').value;
+  const done = withLoading(e.target, 'Đang đăng nhập...');
   const {error} = await sb.auth.signInWithPassword({email, password:pass});
+  done();
   if(error){ document.querySelector('#authMsg').textContent='Lỗi: '+error.message; }
 };
 document.querySelector('#btnSignOut').onclick = async ()=>{ await sb.auth.signOut(); };
@@ -220,31 +228,30 @@ async function loadQuestions(){
   return true;
 }
 
-async function refreshAccountUI(user){
-  document.querySelector('#accountInfo').textContent = 'Đang đăng nhập: '+user.email;
-  document.querySelector('#txnContent').textContent = user.email;
-  const {data} = await sb.from('profiles').select('is_paid').eq('id', user.id).single();
-  document.querySelector('#upgradeBox').classList.toggle('hidden', !!(data && data.is_paid));
-}
-
-async function enterApp(){
-  const ok = await loadQuestions();
-  if(!ok) return;
-  document.querySelector('#authWrap').classList.add('hidden');
-  document.querySelector('#appArea').classList.remove('hidden');
-  buildTopicDropdown();
-  bootApp();
-}
-
-sb.auth.onAuthStateChange(async (_event, session)=>{
-  if(session && session.user){
-    await refreshAccountUI(session.user);
-    enterApp();
-  } else {
-    document.querySelector('#appArea').classList.add('hidden');
-    document.querySelector('#authWrap').classList.remove('hidden');
-    QUESTIONS = [];
+async function refreshAccountUI(session){
+  const loggedIn = !!(session && session.user);
+  document.querySelector('#loggedOutRow').classList.toggle('hidden', loggedIn);
+  document.querySelector('#loggedInRow').classList.toggle('hidden', !loggedIn);
+  let isPaid = false;
+  if(loggedIn){
+    document.querySelector('#accountInfo').textContent = 'Đang đăng nhập: '+session.user.email;
+    document.querySelector('#txnContent').textContent = session.user.email;
+    const {data} = await sb.from('profiles').select('is_paid').eq('id', session.user.id).single();
+    isPaid = !!(data && data.is_paid);
   }
+  document.querySelector('#upgradeBox').classList.toggle('hidden', isPaid);
+}
+
+// Guest demo: load whatever RLS allows (CĐ 1-2 cho anon/free, toàn bộ cho tài khoản đã kích hoạt), không chặn trước khi đăng nhập.
+let booted = false;
+sb.auth.onAuthStateChange(async (_event, session)=>{
+  await refreshAccountUI(session);
+  const keepTopic = topicSel.value;
+  await loadQuestions();
+  buildTopicDropdown();
+  if(!booted){ booted = true; bootApp(); return; }
+  if([...topicSel.options].some(o=>o.value===keepTopic)) topicSel.value = keepTopic;
+  start();
 });
 
 const PRACTICE_KEY = 'dauthau_quiz_v1';
